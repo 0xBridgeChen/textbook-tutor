@@ -1,0 +1,23 @@
+# 临时裁图与草稿（协议 R11：不进版本库）
+scratch/
+*.tmp
+*.bak
+
+# 渲染中间产物
+_md2pdf/node_modules/
+node_modules/
+*.log
+
+# 系统垃圾
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 本地个人课程笔记（如果你把仓库当工作区用，把课程目录加到这里）
+# 数电/
+# 信号与系统/
+# 复变函数/
+
+# 编辑器
+.vscode/
+.idea/
