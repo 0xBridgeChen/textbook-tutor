@@ -13,6 +13,10 @@
 
 </div>
 
+<div align="center">
+  <img src="assets/preview.png" alt="讲义效果预览" width="90%">
+</div>
+
 ---
 
 ## 这是什么
