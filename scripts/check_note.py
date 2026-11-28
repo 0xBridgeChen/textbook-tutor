@@ -3,7 +3,7 @@
 """
 textbook-tutor 讲义体检器
 
-按 references/quality-gates.md 的八道门检查一份讲义 Markdown。
+按 SKILL.md §6 的八道门检查一份讲义 Markdown。
 零依赖，Windows / macOS / Linux 均可直接运行。
 
 用法:
@@ -345,7 +345,7 @@ def render(report: dict, verbose: bool) -> None:
         tail = f"（一票否决：{', '.join(report['veto'])}）"
     print(f"得分 {report['score']} / 100 —— {verdict}{tail}")
     if not report["passed"] and not verbose:
-        print("提示：加 --verbose 查看逐项修法，或读 references/quality-gates.md 第四节。")
+        print("提示：加 --verbose 查看逐项结果，改法见 SKILL.md §6「顺手改法」。")
 
 
 def main() -> int:
@@ -388,3 +388,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

@@ -4,7 +4,7 @@
 
 **大学工科教材「从零带读 → 考点分级 → 作业满分」的 AI 辅导协议**
 
-[![version](https://img.shields.io/badge/version-1.1.0-blue)](#)
+[![version](https://img.shields.io/badge/version-1.3.0-blue)](#)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 </div>
@@ -44,9 +44,8 @@
 
 | 路径 | 作用 |
 | --- | --- |
-| [SKILL.md](SKILL.md) | 核心辅导协议（AI 读这一个文件即可工作） |
-| [references/](references/) | 工作流、输出格式、质量门禁与防翻车细则 |
-| [scripts/](scripts/) | 页码校准与讲义质检脚本（可选） |
+| [SKILL.md](SKILL.md) | 全部规则：13 条硬规则、三档模式、五模块骨架、八道门、输入源适配（**读这一个文件即可工作**） |
+| [scripts/](scripts/) | 可选增强：`probe_input.py` 判材料形态、`calibrate.py` 算页码偏移、`check_note.py` 讲义打分 |
 
 ---
 
