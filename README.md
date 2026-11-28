@@ -6,7 +6,7 @@
 
 把一本教材 + 一份作业清单，变成可以直接读、直接背、直接抄上卷面的讲义。
 
-[![version](https://img.shields.io/badge/version-1.0.0-blue)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-1.1.0-blue)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![format](https://img.shields.io/badge/format-Markdown%20%2B%20LaTeX-lightgrey)](#)
 [![deps](https://img.shields.io/badge/dependencies-none-brightgreen)](#)
@@ -51,7 +51,8 @@ textbook-tutor 是一条写在文件里的**教学协议**：它约束 AI 必须
 
 ```text
 textbook-tutor/
-├── SKILL.md                  # 协议入口：完成定义、三档模式、R1–R12 硬规则、工作流、门禁
+├── SKILL.md                  # 协议入口：完成定义、三档模式、R1–R12 硬规则、降级策略、门禁
+├── QUICKSTART.md             # 陌生人三步跑通：给书 → 给作业 → 试跑一小块，含故障话术
 ├── references/
 │   ├── workflow.md           # P0 建课卡 → P6 复盘，每步的输入/输出/通过条件
 │   ├── output-spec.md        # full / lite / drill 三套骨架、ASCII 图符号表、LaTeX 规范
@@ -67,8 +68,11 @@ textbook-tutor/
 │   ├── sample-lite-note.md   # 速通样例（复变 积分章）
 │   └── course-config.example.md  # 课卡：一门课只填 8 行
 └── scripts/
-    └── check_note.py         # 零依赖讲义体检器（八道门，可打分）
+    ├── check_note.py         # 零依赖讲义体检器（八道门，可打分）
+    └── calibrate.py          # 页码偏移校准器（印刷页 ↔ PDF 页，拒绝自相矛盾的锚点）
 ```
+
+> `courses/` 是本地目录，用来放你自己的课程讲义，已在 `.gitignore` 中排除——**工具进版本库，教材内容不进**。结构示例：`courses/数电/第三章.md`。
 
 ---
 
@@ -101,14 +105,15 @@ cp -r textbook-tutor ~/.gemini/config/skills/
 
 ## 快速开始
 
-三步，不用读完全部文档：
+第一次用，直接看 **[QUICKSTART.md](QUICKSTART.md)**：三步、每步都有可直接复制的话术和失败救场。下面只是压缩版：
 
-1. **填课卡**：照 `examples/course-config.example.md` 填 8 行（教材版次、页码偏移、页码范围、作业清单、考试形态、档位）。
-2. **让它开工**：`按课卡开始，先出 §3.1–3.2 的五模块稿，讲完给我一道题。`
-3. **交稿前体检**：
+1. **登记教材**：报教材版次 + 三个页码锚点（`62:84`），先算准 PDF 偏移。
+2. **交作业**：题号清单最好；只有照片就先让它复述题干求确认；什么都没有就明说"重点分级是推测的"。
+3. **只跑一小块**：3–5 页 + 一道题，交稿前体检：
 
 ```bash
-python scripts/check_note.py "第三章.md"
+python scripts/calibrate.py 62:84 99:121 136:158 --range 62-144   # 页码偏移
+python scripts/check_note.py "第三章.md"                            # 讲义质量
 ```
 
 ```text
@@ -137,6 +142,26 @@ lite 不是 full 的删减版：省的是推导展开，**不省符号定义与�
 
 ---
 
+## 给别人用：他自带教材，工具对症下药
+
+这套东西不是"我的笔记"，是一个**生成器**：谁都可以带自己的书和自己的作业进来，拿到属于自己的讲义。
+
+| 使用者带来的 | 工具要处理的 | 产出 |
+| --- | --- | --- |
+| 教材 PDF（任意版次） | 三处锚点反算页码偏移；对不上就改按图号定位 | 页码与印刷书严格对齐的阅读路径 |
+| 老师布置的作业（题号或照片） | 先做一遍，反推每节该讲到什么深度 | 只讲考的那些页，其余标 ⚪ 跳过 |
+| 他的考试形态（闭卷/开卷、大题占比） | 决定 full / lite / drill 哪个档 | 能背的稿，或能翻的卡 |
+
+**陌生人最容易翻车的三处，都已经写进流程**：
+
+1. **页码算错** → `scripts/calibrate.py`：给 2–6 组锚点，锚点自相矛盾时直接拒绝，不给"看起来对"的偏移。
+2. **作业看不懂** → 先 OCR 再逐题复述求确认，识别置信度低时不开工。
+3. **质量随缘** → `scripts/check_note.py` 打分，低于 90 按失败的门回炉，而不是"再改改措辞"。
+
+缺什么都能跑，但必须当面明示退化了什么——见 `SKILL.md` §9「输入残缺与陌生用户」。
+
+---
+
 ## 适用范围
 
 **适合**：工科本科课程（数电、模电、信号与系统、复变、高数、大物、电路），以课本 + 课后作业为主线，目标是作业与期末拿分。
@@ -156,9 +181,10 @@ lite 不是 full 的删减版：省的是推导展开，**不省符号定义与�
 ## Roadmap
 
 - [x] v1.0：三档模式、12 条硬规则、八道门体检器、三门课适配层
-- [ ] v1.1：`check_note.py` 支持 `--fix`（自动修 `**$…$**`、补代码块语言）
-- [ ] v1.2：新增 `subjects/analog-circuits.md`、`subjects/advanced-math.md`
-- [ ] v1.3：课件（PPT）对齐检查：PDF 页码与 Slide 编号双向映射
+- [x] v1.1：陌生人可用（`QUICKSTART.md` 三步跑通、`calibrate.py` 页码校准、`SKILL.md` §9 降级策略）
+- [ ] v1.2：`check_note.py --fix`（自动修 `**$…$**`、补代码块语言）
+- [ ] v1.3：新增 `subjects/analog-circuits.md`、`subjects/advanced-math.md`
+- [ ] v1.4：课件（PPT）对齐检查：PDF 页码与 Slide 编号双向映射
 - [ ] v2.0：把"考点密度图"做成可视化（每页被几道题引用）
 
 ---
@@ -169,7 +195,7 @@ lite 不是 full 的删减版：省的是推导展开，**不省符号定义与�
 cd textbook-tutor
 git init
 git add .
-git commit -m "feat: textbook-tutor v1.0.0 — 从零带读与作业满分的 AI 辅导协议"
+git commit -m "feat: textbook-tutor v1.1.0 — 从零带读与作业满分的 AI 辅导协议"
 git branch -M main
 git remote add origin https://github.com/<你的用户名>/textbook-tutor.git
 git push -u origin main
@@ -179,7 +205,7 @@ git push -u origin main
 
 Topics：`ai-tutor` `study-notes` `prompt-engineering` `claude-skills` `engineering-education` `markdown` `latex` `chinese`
 
-打 tag 发首个 Release：`git tag v1.0.0 && git push origin v1.0.0`。
+打 tag 发首个 Release：`git tag v1.1.0 && git push origin v1.1.0`。
 
 ---
 

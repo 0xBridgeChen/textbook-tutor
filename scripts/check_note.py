@@ -69,8 +69,15 @@ def is_lite(text: str) -> bool:
     return ("速通" in head) or ("极简" in head) or ("lite" in head.lower())
 
 
-SKIP_DIRS = {"references", "subjects", ".github", "scripts", "tests"}
-SKIP_NAMES = {"readme.md", "changelog.md", "contributing.md", "skill.md", "license"}
+SKIP_DIRS = {"references", "subjects", ".github", "scripts", "tests", "courses"}
+SKIP_NAMES = {
+    "readme.md",
+    "quickstart.md",
+    "changelog.md",
+    "contributing.md",
+    "skill.md",
+    "license",
+}
 
 
 def should_skip(path: Path) -> bool:
