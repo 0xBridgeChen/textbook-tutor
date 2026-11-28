@@ -23,7 +23,6 @@ license: MIT
 | 五模块骨架、ASCII 图、LaTeX 规范 | `references/output-spec.md` |
 | 交付前自检与评分 | `references/quality-gates.md` |
 | **教材 PDF / 老师 PPT / 扫描件怎么喂** | `references/input-sources.md` |
-| 某门课的具体参数与陷阱 | `subjects/<course>.md` |
 
 ---
 
@@ -182,19 +181,7 @@ lite 档压缩为：考点清单 → 题型套路 → 满分示范 → 速记口
 
 ---
 
-## 6. 学科适配层
-
-通用规则管不到的地方由 `subjects/` 补：
-
-- `subjects/digital-circuits.md`：阎石《数字电子技术基础》六版；二极管/BJT/MOS 开关模型、CMOS 与 TTL 引脚特性、功耗与上拉电阻不等式。
-- `subjects/signals-and-systems.md`：吴大正《信号与线性系统分析》五版；冲激平衡、卷积限、双零分离、$0_-/0_+$。
-- `subjects/complex-analysis.md`：王锦森《复变函数》二版；参数化积分、柯西公式、C-R 与共轭调和函数。
-
-新课程按 `subjects/_template.md` 新增：只写"通用协议之外必须额外说的东西"（教材参数、常见笔误、本章陷阱），不要复制通用条款。
-
----
-
-## 7. 质量门禁（摘要）
+## 6. 质量门禁（摘要）
 
 | 门 | 检查 | 判定 |
 | --- | --- | --- |

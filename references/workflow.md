@@ -26,7 +26,6 @@ python scripts/probe_input.py "教材.pdf" "课件.pptx"
 ```
 
 **通过条件**：三件事必须问到——教材版次、页码范围、作业题号。缺一项，产出的详略一定错。
-其余信息（学科适配、常见陷阱）自己去 `subjects/` 查，不要问学生。
 
 ---
 
@@ -117,7 +116,7 @@ python scripts/check_note.py "第三章.md"
 
 ## P6 复盘入库
 
-每次交付后回答三个问题，写回 `references/anti-patterns.md` 或 `subjects/<course>.md`：
+每次交付后回答三个问题，写回 `references/anti-patterns.md`：
 
 1. 这次学生卡在哪一句？（→ 补一条物理模型）
 2. 我这次猜错了什么？（→ 补一条核对清单）

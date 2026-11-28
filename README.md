@@ -46,7 +46,6 @@
 | --- | --- |
 | [SKILL.md](SKILL.md) | 核心辅导协议（AI 读这一个文件即可工作） |
 | [references/](references/) | 工作流、输出格式、质量门禁与防翻车细则 |
-| [subjects/](subjects/) | 学科适配模板（已内置数电、信号、复变 + 通用模板） |
 | [scripts/](scripts/) | 页码校准与讲义质检脚本（可选） |
 
 ---
