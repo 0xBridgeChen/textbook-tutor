@@ -4,12 +4,8 @@
 
 **大学工科教材「从零带读 → 考点分级 → 作业满分」的 AI 辅导协议**
 
-把一本教材 + 一份作业清单，变成可以直接读、直接背、直接抄上卷面的讲义。
-
-[![version](https://img.shields.io/badge/version-1.1.0-blue)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-1.1.0-blue)](#)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![format](https://img.shields.io/badge/format-Markdown%20%2B%20LaTeX-lightgrey)](#)
-[![deps](https://img.shields.io/badge/dependencies-none-brightgreen)](#)
 
 </div>
 
@@ -21,47 +17,38 @@
 
 ## 这是什么
 
-它不是某门课的笔记，而是**生成讲义的一套通用规矩**——自带你的教材和作业清单，AI 会按统一协议对症下药，产出适配你这门课的讲义。
+它不是某门课的现成笔记，而是一套**给 AI 用的教学规程（Skill）**。你提供自己的教材和作业清单，AI 会严格按这套规程生成适配你这门课的讲义：
 
-* **页码正序**：严格按教材印刷页码升序推进，作业题在对应小节末尾"物归原主"，绝不倒逼翻书。
-* **作业先行**：先做一遍作业反推考点密度，再决定每页讲多深。
-* **三色分级 + 零跳步**：🔴 默写级（≤30%）/ 🟡 理解会推 / ⚪ 扫读跳过；计算题禁止"显然""同理可得"。
-* **三档输出**：`full`（五模块从零带读）/ `lite`（考前速通）/ `drill`（单题精讲），支持无 PDF、仅拍照等残缺输入降级（详见 [SKILL.md](SKILL.md) §9）。
-
----
-
-## 快速上手
-
-详细三步教程与话术模板见 **[QUICKSTART.md](QUICKSTART.md)**。
-
-* **Gemini CLI**：`cp -r textbook-tutor ~/.gemini/config/skills/`
-* **Claude Code**：`mkdir -p ~/.claude/skills/textbook-tutor && cp -r SKILL.md references subjects scripts ~/.claude/skills/textbook-tutor/`
-* **网页聊天框（ChatGPT / 豆包 / 元宝等）**：将 [SKILL.md](SKILL.md) 粘贴为系统指令或首条消息，再发教材信息与作业即可。
-
-内置零依赖质检脚本（可选）：
-
-```bash
-python scripts/calibrate.py 62:84 99:121 136:158 --range 62-144   # 校准印刷页与 PDF 页码偏移
-python scripts/check_note.py "第三章.md"                            # 八道门讲义体检打分
-```
+* **页码正序**：严格按教材印刷页码从小到大带读，绝不按作业题号倒逼翻书。
+* **作业先行**：先对照作业反推考点密度，只讲真正考的内容，非考点直接标 ⚪ 扫读跳过。
+* **零跳步作答**：每道作业题都附带「考场思维流 + 满分卷面」，公式代入与推导不跳步。
 
 ---
 
-## 仓库导航
+## 怎么使用
 
-| 路径 | 说明 |
+### 1. 安装 / 导入
+* **支持 Skill 的工具**（Antigravity / Gemini CLI / Claude Code）：将本项目放到对应的 `skills/` 目录下即可自动识别。
+* **普通网页 AI**（ChatGPT / 豆包 / DeepSeek 等）：直接把 [SKILL.md](SKILL.md) 的内容复制发送给 AI 作为规则。
+
+### 2. 对话开局只需发 3 件事
+1. **教材与版次**（例如：《数字电子技术基础》阎石第六版，有电子版可附 3 个页码对照）
+2. **本次学习范围**（例如：第三章 P62–P90，或 §3.1–§3.3）
+3. **老师布置的作业题号 / 题目截图**
+
+> 没有电子版页码、只有 PPT 或手写拍照也都能用，AI 会自动降级为按图号/节号定位。
+
+---
+
+## 文件说明
+
+| 路径 | 作用 |
 | --- | --- |
-| [SKILL.md](SKILL.md) | 协议主入口（核心规则 R1–R12、三档模式、降级策略） |
-| [QUICKSTART.md](QUICKSTART.md) | 首次使用三步指南与常见故障救场话术 |
-| [subjects/](subjects/) | 学科适配层（已内置数电、信号与系统、复变函数 + `_template.md`） |
-| [references/](references/) | 工作流、输出格式规范、质量门禁与 13 个真实翻车案例 |
-| [examples/](examples/) | `full` / `lite` 完整样例与课程配置模板 |
-| [scripts/](scripts/) | `calibrate.py`（页码校准）与 `check_note.py`（质量体检） |
+| [SKILL.md](SKILL.md) | 核心辅导协议（AI 读这一个文件即可工作） |
+| [references/](references/) | 工作流、输出格式、质量门禁与防翻车细则 |
+| [subjects/](subjects/) | 学科适配模板（已内置数电、信号、复变 + 通用模板） |
+| [scripts/](scripts/) | 页码校准与讲义质检脚本（可选） |
 
 ---
 
-## 版权与贡献
-
-* 仓库内**不含任何教材正文或 PDF**，`courses/` 目录仅用于本地存放个人讲义（已 `.gitignore`）。
-* 协议与脚本以 **MIT** 发布，示例文档以 **CC BY 4.0** 发布，详见 [LICENSE](LICENSE)。
-* 欢迎提交新学科适配或反模式案例，详见 [CONTRIBUTING.md](CONTRIBUTING.md) 与 [CHANGELOG.md](CHANGELOG.md)。
+> 仓库内**不含任何教材原文、PDF 或个人课程讲义**，以 [MIT](LICENSE) 协议开源。

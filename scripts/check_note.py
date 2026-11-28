@@ -41,6 +41,7 @@ UNIT_RE = re.compile(r"^#\s*【")
 H2_RE = re.compile(r"^##\s+", re.M)
 PAGE_CN_RE = re.compile(r"第\s*(\d+)\s*页")
 PAGE_EN_RE = re.compile(r"(?<![A-Za-z])P\.?\s*(\d+)(?![\d.])")
+SLIDE_RE = re.compile(r"(?:Slide|幻灯片)\s*(\d+)", re.I)
 
 FORBIDDEN_STEPS = ["显然", "同理可得", "化简得", "易得", "不难看出"]
 ABSTRACT_SYMBOLS = ["f^{(-1)}", "T[{", "r_0(", "f^{(-1)}(t)"]
@@ -91,14 +92,27 @@ def should_skip(path: Path) -> bool:
     return "textbook-tutor: ignore" in head
 
 
-def first_page(s: str) -> int | None:
-    m = PAGE_CN_RE.search(s)
-    if m:
-        return int(m.group(1))
-    m = PAGE_EN_RE.search(s)
-    if m:
-        return int(m.group(1))
-    return None
+LOC_PATTERNS = [("P", PAGE_CN_RE), ("P", PAGE_EN_RE), ("S", SLIDE_RE)]
+
+
+def first_loc(s: str) -> tuple[str, int] | None:
+    """取行内最先出现的定位标记，返回 ("P", 页码) 或 ("S", slide 序号)。
+
+    允许 `Slide 12–15（课本 P62–P68）` 这种"主 + 括号补充"的写法：
+    谁在前面谁是主定位，后面的不计入混用判定。
+    """
+    best: tuple[int, str, int] | None = None
+    for scheme, rx in LOC_PATTERNS:
+        m = rx.search(s)
+        if m and (best is None or m.start() < best[0]):
+            best = (m.start(), scheme, int(m.group(1)))
+    if best is None:
+        return None
+    return (best[1], best[2])
+
+
+def _unit(scheme: str) -> str:
+    return "页码" if scheme == "P" else "Slide 编号"
 
 
 def module_sections(text: str) -> dict[str, str]:
@@ -132,28 +146,42 @@ def check_g2(text: str, lite: bool) -> Result:
         return Result("G2", "NA", "速通档不排页码")
     secs = module_sections(text)
     body = secs.get("二", "")
-    pages: list[tuple[int, str]] = []
+    locs: list[tuple[str, int, str]] = []
     for line in body.splitlines():
         if line.startswith("###"):
-            p = first_page(line)
-            if p is not None:
-                pages.append((p, line.strip("# ").strip()[:40]))
-    if len(pages) >= 2:
-        for (a, la), (b, lb) in zip(pages, pages[1:]):
-            if b < a:
-                return Result("G2", "FAIL", f"模块二页码回退：P{a} → P{b}（{lb}）")
+            loc = first_loc(line)
+            if loc is not None:
+                locs.append((loc[0], loc[1], line.strip("# ").strip()[:40]))
+
+    # 同一单位内部必须单调递增；跨单位不比较
+    for (sa, a, _), (sb, b, lb) in zip(locs, locs[1:]):
+        if sa == sb and b < a:
+            return Result("G2", "FAIL", f"模块二{_unit(sa)}回退：{sa}{a} → {sb}{b}（{lb}）")
+
     # 雷达表
-    table_pages: list[tuple[int, int]] = []
+    table_locs: list[tuple[str, int, int]] = []
     for i, line in enumerate(text.splitlines(), 1):
         if line.lstrip().startswith("|"):
-            p = first_page(line)
-            if p is not None:
-                table_pages.append((p, i))
-    for (a, _), (b, ln) in zip(table_pages, table_pages[1:]):
-        if b < a:
-            return Result("G2", "FAIL", f"雷达表页码回退：P{a} → P{b}（第 {ln} 行）")
-    n = len(pages)
-    return Result("G2", "PASS", f"页码范围单调递增（模块二 {n} 段，表格 {len(table_pages)} 行）")
+            loc = first_loc(line)
+            if loc is not None:
+                table_locs.append((loc[0], loc[1], i))
+    for (sa, a, _), (sb, b, ln) in zip(table_locs, table_locs[1:]):
+        if sa == sb and b < a:
+            return Result("G2", "FAIL", f"雷达表{_unit(sa)}回退：{sa}{a} → {sb}{b}（第 {ln} 行）")
+
+    schemes = {s for s, _, _ in locs} | {s for s, _, _ in table_locs}
+    if not schemes:
+        return Result("G2", "WARN", "模块二未发现页码或 Slide 编号，无法验证正序（PPT 版请写 Slide N）")
+    if len(schemes) > 1:
+        return Result(
+            "G2",
+            "WARN",
+            f"页码与 Slide 编号混用（模块二 {len(locs)} 处、表格 {len(table_locs)} 行），学生要同时翻两个文件",
+        )
+    n = len(locs)
+    return Result(
+        "G2", "PASS", f"{_unit(next(iter(schemes)))}单调递增（模块二 {n} 段，表格 {len(table_locs)} 行）"
+    )
 
 
 def check_g3(text: str) -> Result:
