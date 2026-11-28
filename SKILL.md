@@ -9,7 +9,7 @@ description: >-
 license: MIT
 ---
 
-# textbook-tutor v1.0
+# textbook-tutor v1.1.0
 
 > 一句话：**按教材印刷页码顺页带读，用三色分级压掉无用负担，用零跳步流水线把作业写成满分卷面。**
 
